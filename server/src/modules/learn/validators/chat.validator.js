@@ -77,14 +77,22 @@ export const updateLearnerProfileSchema = z.object({
   notes: z.string().trim().max(2000, 'Ghi chú không được vượt quá 2000 ký tự').optional(),
 });
 
+// AI models sometimes emit free text ("Hàng ngày", "Ngày bắt đầu học") instead of a date.
+// Treat anything that is not a valid date as "no date" instead of failing the whole plan.
+const lenientDate = (val) => {
+  if (val === '' || val === null || val === undefined) return undefined;
+  const d = new Date(val);
+  return Number.isNaN(d.getTime()) ? undefined : val;
+};
+
 export const applyPlanSchema = z
   .object({
     yearGoal: z
       .object({
         title: z.string().trim().min(1, 'Tiêu đề mục tiêu năm không được để trống').max(200),
         description: z.string().trim().optional().default(''),
-        startDate: z.preprocess((val) => (val === '' ? undefined : val), z.coerce.date().optional()),
-        endDate: z.preprocess((val) => (val === '' ? undefined : val), z.coerce.date().optional()),
+        startDate: z.preprocess(lenientDate, z.coerce.date().optional()),
+        endDate: z.preprocess(lenientDate, z.coerce.date().optional()),
         priority: z.enum(['low', 'medium', 'high']).optional().default('medium'),
         color: z.string().optional().default('#6366f1'),
       })
@@ -95,8 +103,8 @@ export const applyPlanSchema = z
         z.object({
           title: z.string().trim().min(1, 'Tiêu đề mục tiêu tháng không được để trống').max(200),
           description: z.string().trim().optional().default(''),
-          startDate: z.preprocess((val) => (val === '' ? undefined : val), z.coerce.date().optional()),
-          endDate: z.preprocess((val) => (val === '' ? undefined : val), z.coerce.date().optional()),
+          startDate: z.preprocess(lenientDate, z.coerce.date().optional()),
+          endDate: z.preprocess(lenientDate, z.coerce.date().optional()),
           priority: z.enum(['low', 'medium', 'high']).optional().default('medium'),
           color: z.string().optional().default('#3b82f6'),
           weight: z.number().min(0).optional().default(1),
@@ -110,8 +118,8 @@ export const applyPlanSchema = z
         z.object({
           title: z.string().trim().min(1, 'Tiêu đề mục tiêu tuần không được để trống').max(200),
           description: z.string().trim().optional().default(''),
-          startDate: z.preprocess((val) => (val === '' ? undefined : val), z.coerce.date().optional()),
-          endDate: z.preprocess((val) => (val === '' ? undefined : val), z.coerce.date().optional()),
+          startDate: z.preprocess(lenientDate, z.coerce.date().optional()),
+          endDate: z.preprocess(lenientDate, z.coerce.date().optional()),
           priority: z.enum(['low', 'medium', 'high']).optional().default('medium'),
           monthGoalIndex: z.number().int().min(0).optional(),
           weight: z.number().min(0).optional().default(1),
@@ -125,7 +133,7 @@ export const applyPlanSchema = z
         z.object({
           title: z.string().trim().min(1, 'Tiêu đề nhiệm vụ không được để trống').max(200),
           notes: z.string().trim().optional().default(''),
-          dueDate: z.preprocess((val) => (val === '' ? null : val), z.coerce.date().nullable().optional()),
+          dueDate: z.preprocess((val) => lenientDate(val) ?? null, z.coerce.date().nullable().optional()),
           dueTime: z.string().trim().nullable().optional(),
           priority: z.enum(['low', 'medium', 'high']).optional().default('medium'),
           weekGoalIndex: z.number().int().min(0).optional(),

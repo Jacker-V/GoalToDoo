@@ -1233,8 +1233,24 @@ export const LearnChatPage: React.FC = () => {
               {...props}
             />
           ),
+          pre: ({ node, children, ...props }: any) => (
+            <pre
+              className="p-3 my-2.5 rounded-xl bg-slate-900 text-slate-100 text-xs font-mono overflow-x-auto shadow-inner"
+              {...props}
+            >
+              {children}
+            </pre>
+          ),
           code: ({ node, inline, className, children, ...props }: any) => {
-            if (inline) {
+            const isBlock = /language-/.test(className || '') || /\n/.test(String(children));
+            if (isBlock) {
+              return (
+                <code className={className} {...props}>
+                  {children}
+                </code>
+              );
+            }
+            if (inline !== false) {
               return (
                 <code
                   className="px-1.5 py-0.5 rounded text-xs font-mono bg-slate-100 dark:bg-slate-700/80 text-indigo-600 dark:text-indigo-400 font-semibold"
@@ -1244,11 +1260,7 @@ export const LearnChatPage: React.FC = () => {
                 </code>
               );
             }
-            return (
-              <pre className="p-3 my-2.5 rounded-xl bg-slate-900 text-slate-100 text-xs font-mono overflow-x-auto shadow-inner">
-                <code {...props}>{children}</code>
-              </pre>
-            );
+            return <code {...props}>{children}</code>;
           },
           table: ({ node, ...props }) => (
             <div className="overflow-x-auto my-3 border border-slate-200 dark:border-slate-700 rounded-xl">

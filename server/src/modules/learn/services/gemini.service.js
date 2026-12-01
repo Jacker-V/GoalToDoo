@@ -297,7 +297,7 @@ Nhiệm vụ của bạn:
   "yearGoal": { "title": "...", "description": "...", "priority": "high", "color": "#6366f1" },
   "monthGoals": [{ "title": "...", "description": "...", "priority": "high", "color": "#3b82f6", "weight": 1 }],
   "weekGoals": [{ "title": "...", "description": "...", "priority": "high", "monthGoalIndex": 0, "weight": 1 }],
-  "tasks": [{ "title": "...", "notes": "...", "dueDate": "...", "priority": "medium", "weekGoalIndex": 0, "subtasks": [] }]
+  "tasks": [{ "title": "...", "notes": "...", "dueDate": "YYYY-MM-DD", "priority": "medium", "weekGoalIndex": 0, "subtasks": [] }]
 }
 \`\`\`
 5. Khi người dùng chia sẻ hoặc thay đổi thông tin về trình độ, mục tiêu kỳ vọng, thời gian rảnh, điểm yếu hoặc sở thích, hãy đồng thời đề xuất cập nhật hồ sơ người học vào khối json:update_learner_profile dạng:
@@ -311,6 +311,7 @@ Nhiệm vụ của bạn:
   "notes": "..."
 }
 \`\`\`
+Lưu ý: mọi trường ngày (startDate, endDate, dueDate) PHẢI là ngày thật định dạng YYYY-MM-DD (tính từ ngày hôm nay), tuyệt đối không dùng chữ như "Hàng ngày" hay "Ngày bắt đầu học"; nếu không rõ ngày thì bỏ trống trường đó.
 6. Luôn giải thích rõ ràng, súc tích, phong cách thân thiện, khuyến khích học viên. Định dạng markdown đẹp mắt.`;
 
   // Tier 3 Memory: Learner Profile
@@ -696,7 +697,7 @@ export async function* generateChatResponseStream({
   }
 
   try {
-    const ai = new GoogleGenAI({ apiKey });
+    const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: 'v1beta' } });
     const systemInstruction = buildSystemPrompt(appContext, summary);
 
     // Prepare contents formatted strictly for Gemini:
@@ -814,7 +815,7 @@ export const generateSummary = async ({ previousSummary, messagesToSummarize }) 
 
   if (apiKey && apiKey !== 'mock' && apiKey !== 'test') {
     try {
-      const ai = new GoogleGenAI({ apiKey });
+      const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: 'v1beta' } });
       const prompt = `Bạn là trợ lý tóm tắt hội thoại học tiếng Anh. Hãy tóm tắt ngắn gọn các tin nhắn sau đây, kết hợp với bản tóm tắt trước đó (nếu có).
 Bản tóm tắt trước: "${previousSummary || 'Chưa có'}"
 Các tin nhắn cần tóm tắt thêm:
